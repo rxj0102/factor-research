@@ -50,6 +50,8 @@ Every number here is written by `scripts/real_factor_study.py` from frozen input
 | Reversal | +4.2% | -4.5% to +12.8% | 1.00 | 12.2% | 88 | 3.13 | +2.3% | 11 bps |
 | Size | +5.7% | -0.6% to +11.9% | 0.45 | 8.8% | 46 | 0.21 | +5.5% | 221 bps |
 
+Not significant does not mean zero here. The smallest premium these tests would reliably find is 7.5% to 16.2% a year depending on the factor, so a true premium of 4% would usually be missed; finding one would take 33 to 143 years of data like this. This sample cannot tell a modest premium from none. Costs matter most for Reversal, which trades 3.1 of a possible 4 every month: its spread, itself not significant, is gone at a one-way cost of 11 bps.
+
 **Composite long-short portfolio** (ERC-weighted across the six factors, top and bottom quintile, monthly, net of 5 bps costs, filled at the next close):
 
 | | Today's members, all days | Members at the time |
@@ -68,8 +70,6 @@ Point-in-time fundamental coverage of the stock-day panel from 2016: book equity
 - **Why the bias has a direction.** A company that joins the index later is, almost by definition, one that grew. Before it joined it was smaller, more volatile, less profitable and rising. Letting it into the sample early hands the small, high-momentum, high-volatility, low-quality buckets a set of known future winners. That is the sign of every significant entry in the bias column.
 - **Size is the clearest case.** On today's members it looks like a strong small-cap premium. Counting companies only once they are members, the spread is less than half as large and no longer significant, and its Fama-MacBeth coefficient is indistinguishable from zero.
 - **No factor earns a reliable premium in the corrected sample.** Over 2015 to 2024 none of the six has an IC or spread t-statistic above 2. Low volatility has a significant negative Fama-MacBeth coefficient, the opposite of the textbook anomaly, in a decade led by volatile growth stocks.
-- **Not significant does not mean zero.** Ten years of monthly spreads is a small sample. The smallest true premium these tests would reliably find is between 7.5% and 16% a year depending on the factor, far above any premium one would expect, and finding a premium of 4% would take from 33 to 143 years. So the honest reading is that this sample cannot tell a modest premium from none.
-- **Costs matter for two of the six.** Reversal and low volatility replace most of their holdings every month. Reversal would need trading costs below about 11 bps to keep any of its spread, and that spread is itself not significant.
 - **The corrected column is still biased.** It removes companies before they joined. It cannot add back the companies that left the index, because the price snapshot does not contain them. Companies leave mostly by being acquired or by shrinking, so the remaining bias probably still flatters some factors. The true numbers need a database with delisted stocks.
 
 ## Method

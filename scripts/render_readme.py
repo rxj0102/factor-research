@@ -87,6 +87,19 @@ def block() -> str:
             f"{r['min_detectable']:.1%} | {r['years_for_premium']:.0f} | {r['traded_per_month']:.2f} | "
             f"{r['net_ann']:+.1%} | {be} |"
         )
+    lo, hi = pc["min_detectable"].min(), pc["min_detectable"].max()
+    if lo < 0.04 or (pc["p_holm"] < 0.05).any():
+        raise SystemExit("the power paragraph no longer fits the results; rewrite it in render_readme.py")
+    lines += [
+        "",
+        f"Not significant does not mean zero here. The smallest premium these tests would reliably find is "
+        f"{lo:.1%} to {hi:.1%} a year depending on the factor, so a true premium of 4% would usually be missed; "
+        f"finding one would take {pc['years_for_premium'].min():.0f} to {pc['years_for_premium'].max():.0f} years "
+        f"of data like this. This sample cannot tell a modest premium from none. Costs matter most for "
+        f"{pc['traded_per_month'].idxmax()}, which trades {pc['traded_per_month'].max():.1f} of a possible 4 every "
+        f"month: its spread, itself not significant, is gone at a one-way cost of "
+        f"{pc.loc[pc['traded_per_month'].idxmax(), 'break_even_bps']:.0f} bps.",
+    ]
     lines += [
         "",
         "**Composite long-short portfolio** (ERC-weighted across the six factors, top and bottom quintile, "
