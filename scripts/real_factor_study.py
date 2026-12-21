@@ -13,7 +13,8 @@ with the return over the following month.
 
 Writes results/factor_ic.csv, results/quintile_spread.csv,
 results/fama_macbeth.csv, results/fama_macbeth_old_alignment.csv (pre-fix
-timing, kept as a diagnostic) and results/run_info.json.
+timing, kept as a diagnostic) and results/run_info.json. results/pit_power_costs.csv holds what each spread test
+could have detected and what trading it would cost.
 
 Inputs are frozen in data/snapshot/ (prices, split-adjusted closes, EDGAR
 facts, splits). Refresh the price snapshot with --refresh; the other inputs
@@ -33,6 +34,7 @@ ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
 from analytics.fama_macbeth import fama_macbeth_regression  # noqa: E402
+from analytics.power_costs import costs, detectable, holm, quintile_turnover  # noqa: E402
 from data.fundamentals_pit import build as build_fundamentals  # noqa: E402
 from data.membership import membership_mask  # noqa: E402
 from data.universe import SP500_TICKERS  # noqa: E402
@@ -160,6 +162,13 @@ def main() -> None:
                           "spread_current_ann": both["cur"].mean() * 12, "t_current": tstat(both["cur"]),
                           "spread_pit_ann": both["pit"].mean() * 12, "t_pit": tstat(both["pit"]),
                           "bias_ann": d.mean() * 12, "bias_t": tstat(d)})
+    pc_rows = []
+    for name in factors:
+        sp = pit_spreads[name]
+        pc_rows.append({"factor": name, "months": len(sp), "ann_return": sp.mean() * 12, **detectable(sp),
+                        **costs(sp, quintile_turnover(pit_factors[name], me_prices))})
+    pc = pd.DataFrame(pc_rows)
+    pc["p_holm"] = holm(pc["p"])
     first_days = [prices.index[prices.index.year == y][0] for y in sorted(set(prices.index.year))]
     members = pd.DataFrame({"year": [d.year for d in first_days], "tickers_in_snapshot": prices.shape[1],
                             "already_members": [int(mask.loc[d].sum()) for d in first_days]})
@@ -184,6 +193,7 @@ def main() -> None:
     (OUT / "pit_composite_performance.json").write_text(json.dumps(
         {"net": {k: float(f"{float(v):.6g}") for k, v in pit_perf.items()},
          "gross": {k: float(f"{float(v):.6g}") for k, v in pit_perf_gross.items()}}, indent=2) + "\n")
+    pc.to_csv(OUT / "pit_power_costs.csv", index=False, float_format="%.6g")
     pd.DataFrame(bias_rows).to_csv(OUT / "universe_bias.csv", index=False, float_format="%.6g")
     members.to_csv(OUT / "membership_by_year.csv", index=False)
     cov = {k: float(v.loc[prices.index >= "2016-01-01"].notna().mean().mean()) for k, v in fund.items()}
