@@ -27,6 +27,7 @@ def block() -> str:
     fm = pd.read_csv(R / "pit_fama_macbeth.csv").set_index("factor")
     fm_cur = pd.read_csv(R / "fama_macbeth.csv").set_index("factor")
     old = pd.read_csv(R / "fama_macbeth_old_alignment.csv").set_index("factor")
+    pc = pd.read_csv(R / "pit_power_costs.csv").set_index("factor")
     cur = json.loads((R / "composite_performance.json").read_text())["net"]
     pit = json.loads((R / "pit_composite_performance.json").read_text())["net"]
     cov = info["fundamental_coverage"]
@@ -65,6 +66,26 @@ def block() -> str:
         lines.append(
             f"| {f} | {ic.loc[f, 'mean_IC']:+.4f} | {ic.loc[f, 't_stat']:+.2f} | "
             f"{fm.loc[f, 'mean_coef']:+.4f} | {fm.loc[f, 't_stat']:+.2f} | {fm_cur.loc[f, 't_stat']:+.2f} |"
+        )
+    lines += [
+        "",
+        "**What these tests could have seen, and what trading would cost** (members at the time). The minimum "
+        "detectable premium is the true annual premium a 5 percent test on this sample would find 80 percent of "
+        "the time. The next column is the years of data needed to find a premium of 4% a year at that rate. "
+        "Traded is the value bought and sold each month per dollar long and dollar short; 4 means both legs are "
+        "replaced completely. The last column is the one-way cost that uses up the whole spread.",
+        "",
+        "| Factor | Spread | 95% interval | Holm p | Minimum detectable | Years for 4% | Traded per month | "
+        "Net of 5 bps | Break-even cost |",
+        "|---|---|---|---|---|---|---|---|---|",
+    ]
+    for f in pc.index:
+        r = pc.loc[f]
+        be = "none" if pd.isna(r["break_even_bps"]) else f"{r['break_even_bps']:.0f} bps"
+        lines.append(
+            f"| {f} | {r['ann_return']:+.1%} | {r['ci_low']:+.1%} to {r['ci_high']:+.1%} | {r['p_holm']:.2f} | "
+            f"{r['min_detectable']:.1%} | {r['years_for_premium']:.0f} | {r['traded_per_month']:.2f} | "
+            f"{r['net_ann']:+.1%} | {be} |"
         )
     lines += [
         "",

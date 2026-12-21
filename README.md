@@ -39,6 +39,17 @@ Every number here is written by `scripts/real_factor_study.py` from frozen input
 | Reversal | +0.0164 | +1.05 | +0.0004 | +0.42 | +0.53 |
 | Size | +0.0186 | +1.69 | +0.0004 | +0.52 | +3.13 |
 
+**What these tests could have seen, and what trading would cost** (members at the time). The minimum detectable premium is the true annual premium a 5 percent test on this sample would find 80 percent of the time. The next column is the years of data needed to find a premium of 4% a year at that rate. Traded is the value bought and sold each month per dollar long and dollar short; 4 means both legs are replaced completely. The last column is the one-way cost that uses up the whole spread.
+
+| Factor | Spread | 95% interval | Holm p | Minimum detectable | Years for 4% | Traded per month | Net of 5 bps | Break-even cost |
+|---|---|---|---|---|---|---|---|---|
+| Momentum | -5.4% | -16.9% to +6.1% | 1.00 | 16.2% | 138 | 0.95 | -5.9% | none |
+| Value | -1.3% | -10.5% to +7.9% | 1.00 | 13.0% | 100 | 0.23 | -1.4% | none |
+| Quality | +1.5% | -3.8% to +6.8% | 1.00 | 7.5% | 33 | 0.23 | +1.4% | 55 bps |
+| LowVol | -5.7% | -16.8% to +5.4% | 1.00 | 15.7% | 143 | 2.14 | -6.9% | none |
+| Reversal | +4.2% | -4.5% to +12.8% | 1.00 | 12.2% | 88 | 3.13 | +2.3% | 11 bps |
+| Size | +5.7% | -0.6% to +11.9% | 0.45 | 8.8% | 46 | 0.21 | +5.5% | 221 bps |
+
 **Composite long-short portfolio** (ERC-weighted across the six factors, top and bottom quintile, monthly, net of 5 bps costs, filled at the next close):
 
 | | Today's members, all days | Members at the time |
@@ -57,6 +68,8 @@ Point-in-time fundamental coverage of the stock-day panel from 2016: book equity
 - **Why the bias has a direction.** A company that joins the index later is, almost by definition, one that grew. Before it joined it was smaller, more volatile, less profitable and rising. Letting it into the sample early hands the small, high-momentum, high-volatility, low-quality buckets a set of known future winners. That is the sign of every significant entry in the bias column.
 - **Size is the clearest case.** On today's members it looks like a strong small-cap premium. Counting companies only once they are members, the spread is less than half as large and no longer significant, and its Fama-MacBeth coefficient is indistinguishable from zero.
 - **No factor earns a reliable premium in the corrected sample.** Over 2015 to 2024 none of the six has an IC or spread t-statistic above 2. Low volatility has a significant negative Fama-MacBeth coefficient, the opposite of the textbook anomaly, in a decade led by volatile growth stocks.
+- **Not significant does not mean zero.** Ten years of monthly spreads is a small sample. The smallest true premium these tests would reliably find is between 7.5% and 16% a year depending on the factor, far above any premium one would expect, and finding a premium of 4% would take from 33 to 143 years. So the honest reading is that this sample cannot tell a modest premium from none.
+- **Costs matter for two of the six.** Reversal and low volatility replace most of their holdings every month. Reversal would need trading costs below about 11 bps to keep any of its spread, and that spread is itself not significant.
 - **The corrected column is still biased.** It removes companies before they joined. It cannot add back the companies that left the index, because the price snapshot does not contain them. Companies leave mostly by being acquired or by shrinking, so the remaining bias probably still flatters some factors. The true numbers need a database with delisted stocks.
 
 ## Method
@@ -85,14 +98,14 @@ Each has a test in `tests/` that fails on the old code.
 - Companies that left the index are missing, as explained above.
 - One decade, one country, large caps only.
 - Prices come from Yahoo Finance and are frozen in `data/snapshot` so that results reproduce. Membership dates come from Wikipedia and may contain errors; a ticker with no record is treated as a member throughout.
-- Quintile spreads are before costs. Only the composite portfolio is charged costs.
+- Quintile spreads are before costs. The power and cost table charges a flat 5 bps one way; the composite portfolio is charged the same. Neither includes borrow fees or market impact.
 - Six factors on one sample is a multiple-testing problem. The deflated Sharpe ratio is reported for the composite for that reason.
 
 ## Reproduce
 
 ```bash
 pip install uv && uv sync
-uv run pytest -q     # 28 tests, a few seconds
+uv run pytest -q     # 34 tests, a few seconds
 make reproduce       # reruns the study from data/snapshot (about a minute) and rewrites this page
 make check           # confirms this page matches results/
 ```
@@ -104,10 +117,10 @@ make check           # confirms this page matches results/
 ```
 data/            point-in-time fundamentals and membership, frozen snapshot
 factors/         one file per factor
-analytics/       IC, Fama-MacBeth, deflated Sharpe ratio
+analytics/       IC, Fama-MacBeth, deflated Sharpe ratio, power and costs
 portfolio/       ERC weights, long-short construction, performance
 scripts/         real_factor_study.py writes results/, render_readme.py writes this page
-tests/           28 tests
+tests/           34 tests
 results/         every number on this page
 ```
 
